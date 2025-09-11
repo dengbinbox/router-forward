@@ -1,0 +1,67 @@
+# 路由配置列表
+routes:
+  # 第一个路由配置 - 监听本地8080端口
+  - name: "local-proxy"
+    listen: "127.0.0.1:8080"
+    
+    # 目标主机（必须存在）
+    target: "http://localhost:3000"
+    
+    # 全局请求头配置（适用于此配置下的所有路由）
+    headers:
+      # 添加的请求头
+      add:
+        X-Forwarded-By: "router-forward"
+        X-Real-IP: "$remote_addr"
+      # 删除的请求头
+      remove:
+        - "X-Internal-Header"
+        - "Authorization"
+    # 代理配置（可选）
+    proxy:
+      addr: "http://127.0.0.1:7890"
+      username: "username"
+      password: "pass"
+    
+    # 具体的路由规则
+    rules: # 可以为空
+      # 路由规则1：默认转发到配置的目标主机
+      - path: "/api/users"
+        # 转发到 http://localhost:3000/api/users
+        # 默认不禁用（不提供disabled字段或disabled: false）
+        
+      # 路由规则2：自定义目标主机
+      - path: "/api/orders"
+        # 自定义目标主机，转发到 http://order-service:8080/api/orders
+        host: "http://order-service:8080"
+      # 路由规则2.1：自定义目标主机和路由
+      - path: "/api/orders"
+        # 自定义目标主机和路由，转发到 http://order-service:8080/api/order
+        host: "http://order-service:8080"
+        router: "/api/order"
+
+        
+      # 路由规则3：路径重写
+      - path: "/old-api/products"
+        disable: true # 禁用这条路由,可选，路由将返回404,默认false
+        disableProxy: true # 禁用代理，可选，这个路由将不使用代理,默认false
+        
+      # 路由规则4：自定义请求头（优先级高于全局配置）
+      - path: "/api/auth"
+        host: "http://auth-service:9000"
+        # 单独的头配置 可以为空
+        headers:
+          add:
+            X-Auth-Service: "true"
+            X-Request-ID: "$request_id"
+          remove:
+            - "X-Forwarded-By"  # 移除全局配置中添加的头或者原本的请求头。
+          # 是否禁用全局头配置（只使用当前配置） 可选的，默认false
+          disable_global_headers: false
+  - name: "costrict"
+    listen: "0.0.0.0:8899"
+    
+    # 目标主机（必须存在）
+    target: "https://zgsm.sangfor.com"
+    
+    
