@@ -23,6 +23,9 @@ routes:
       username: "username"
       password: "pass"
     
+    # 超时时间配置（可选，默认10分钟）
+    timeout: 600s
+    
     # 具体的路由规则
     rules: # 可以为空
       # 路由规则1：默认转发到配置的目标主机
@@ -64,4 +67,40 @@ routes:
     # 目标主机（必须存在）
     target: "https://zgsm.sangfor.com"
     
+    # 超时时间配置（可选，默认10分钟）
+    timeout: 300s
+    proxy:
+      addr: ""
+      username: ""
+      password: ""
+
+  - name: "costrict-proxy"
+    listen: "127.0.0.1:8900"
     
+    # 目标主机（必须存在）
+    target: "https://zgsm.sangfor.com"
+    
+    # 全局请求头配置（适用于此配置下的所有路由）
+    headers:
+      # 添加的请求头
+      add:
+        X-Forwarded-By: "router-forward"
+        X-Real-IP: "$remote_addr"
+        Authorization: ""
+      # 删除的请求头
+      remove:
+        - "X-Internal-Header"
+    # 代理配置（可选）
+   
+    
+    # 超时时间配置（可选，默认10分钟）
+    timeout: 600s
+    # proxy:
+      # addr: "http://127.0.0.1:8866"
+    # 具体的路由规则
+    rules: # 可以为空
+      # 路由规则1：默认转发到配置的目标主机
+      - path: "/v1/chat/completions"
+        router: "/chat-rag/api/v1/chat/completions"
+      - path: "/v1/models"
+        router: "/ai-gateway/api/v1/models"

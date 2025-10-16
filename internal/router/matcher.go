@@ -56,19 +56,16 @@ func (m *Matcher) BuildTargetURL(rule *config.Rule, originalPath string) string 
 	if rule.Disable {
 		return ""
 	}
-
-	// 如果有自定义主机
+	host := m.routeConfig.Target
 	if rule.Host != "" {
-		if rule.Router != "" {
-			// 使用自定义路由
-			return rule.Host + rule.Router
-		}
-		// 使用自定义主机和原始路径
-		return rule.Host + originalPath
+		host = rule.Host
 	}
 
+	if rule.Router != "" {
+		return host + rule.Router
+	}
 	// 使用默认目标主机和原始路径
-	return m.routeConfig.Target + originalPath
+	return host + originalPath
 }
 
 // IsProxyDisabled 检查是否禁用代理

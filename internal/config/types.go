@@ -9,12 +9,13 @@ type Config struct {
 
 // RouteConfig 路由配置
 type RouteConfig struct {
-	Name    string       `yaml:"name"`
-	Listen  string       `yaml:"listen"`
-	Target  string       `yaml:"target"`
-	Headers HeaderConfig `yaml:"headers"`
-	Proxy   *ProxyConfig `yaml:"proxy"`
-	Rules   []Rule       `yaml:"rules"`
+	Name         string        `yaml:"name"`
+	Listen       string        `yaml:"listen"`
+	Target       string        `yaml:"target"`
+	Headers      HeaderConfig  `yaml:"headers"`
+	Proxy        *ProxyConfig  `yaml:"proxy"`
+	Rules        []Rule        `yaml:"rules"`
+	Timeout      time.Duration `yaml:"timeout"`
 }
 
 // HeaderConfig 请求头配置
